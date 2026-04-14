@@ -1,5 +1,5 @@
 from django.urls import reverse
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 from .models import Article, ArticleAction, ArticleMedia
 
@@ -58,3 +58,16 @@ class ArticleActionRenderingTests(APITestCase):
         first_section = response.data["content_sections"][0]
         self.assertIn("rendered_content", first_section)
         self.assertIn('data-action-key="download-guide"', first_section["rendered_content"])
+
+
+class SwaggerRouteTests(APITestCase):
+    def test_schema_and_swagger_routes_load(self):
+        client = APIClient()
+
+        schema_response = client.get(reverse("schema"))
+        swagger_response = client.get(reverse("swagger-ui"))
+
+        self.assertEqual(schema_response.status_code, 200)
+        self.assertEqual(swagger_response.status_code, 200)
+        self.assertIn("openapi", schema_response.data)
+        self.assertIn("swagger-ui", swagger_response.content.decode().lower())

@@ -1,17 +1,28 @@
 # Project API Guide
 
-এই project-এর current flow হলো: content manage করার জন্য `admin` ব্যবহার করবেন, আর frontend integration-এর জন্য `API` ব্যবহার করবেন।
+এই project-এ content manage করার জন্য `admin` ব্যবহার করবেন, আর frontend integration-এর জন্য `API` ব্যবহার করবেন।
+
+## Stack
+
+- Django
+- Django REST Framework
+- CKEditor 5
+- Django Unfold admin
+- OpenAPI / Swagger via `drf-spectacular`
+- Production Docker setup with `gunicorn` + `WhiteNoise`
 
 ## Main URLs
 
 - `GET /api/articles/`
 - `GET /api/articles/<slug>/`
+- `GET /api/schema/`
+- `GET /api/docs/`
 - `GET /admin/`
 - `GET /ckeditor5/`
 
 ## Article Structure
 
-প্রতিটি article-এ নিচের জিনিস থাকতে পারে:
+প্রতিটি article-এ নিচের field থাকতে পারে:
 
 - `title`
 - `description`
@@ -31,8 +42,8 @@ Frontend developer যেন বুঝতে পারে description-এর ক
 
 ### Admin-এ কী করবেন
 
-1. Article create বা edit করুন।
-2. নিচের `Interactive actions` inline section-এ action add করুন।
+1. `admin` panel-এ article create বা edit করুন।
+2. `Interactive actions` inline section-এ action add করুন।
 3. প্রতিটি action-এর একটি `key` থাকবে।
 4. তারপর CKEditor content-এর ভেতরে এই format-এ token লিখুন:
 
@@ -110,7 +121,23 @@ Detail API-তে raw content এবং rendered content দুইটাই থ�
 
 - যদি frontend directly rendered HTML use করতে চায়, তাহলে `description_rendered` বা section-এর `rendered_content` render করতে পারবে।
 - যদি frontend নিজে custom component বানাতে চায়, তাহলে raw `description` parse করে `actions` array-এর `key` / `placeholder_tag` match করতে পারবে।
-- `data-action-key` attribute frontend debugging বা analytics-এর জন্য helpful।
+- `data-action-key` attribute debugging, tracking, বা analytics-এর জন্য helpful।
+
+## Swagger / OpenAPI
+
+API schema এবং interactive docs available:
+
+- `/api/schema/`
+- `/api/docs/`
+
+## CORS and Hosts
+
+Current config অনুযায়ী:
+
+- CORS fully open
+- `ALLOWED_HOSTS` wildcard
+
+এটা development / open integration use-case-এর জন্য convenient। Production deployment-এ চাইলে পরে restrict করা যাবে।
 
 ## Existing Demo Content
 
@@ -123,6 +150,51 @@ Database-এ এখন Bangladesh topic-এর Bangla sample article আছে:
 ## Local Run
 
 ```bash
+./venv/bin/pip install -r requirements.txt
+./venv/bin/python manage.py migrate
 ./venv/bin/python manage.py runserver
 ```
-# Article_Task
+
+## Docker Run
+
+### Build
+
+```bash
+docker build -t project-api .
+```
+
+### Run
+
+```bash
+docker run -p 8000:8000 \
+  -e DJANGO_SECRET_KEY='change-this-secret' \
+  -e DJANGO_ALLOWED_HOSTS='*' \
+  project-api
+```
+
+## Docker Notes
+
+- container startup-এ `collectstatic` run হয়
+- container startup-এ `migrate` run হয়
+- app `gunicorn` দিয়ে serve হয়
+- static files `WhiteNoise` দিয়ে serve হয়
+- admin CSS এবং custom admin static production-safeভাবে serve করার মতো configure করা আছে
+
+## Environment Variables
+
+- `DJANGO_SECRET_KEY`
+- `DJANGO_DEBUG`
+- `DJANGO_ALLOWED_HOSTS`
+- `PORT`
+- `GUNICORN_WORKERS`
+- `GUNICORN_TIMEOUT`
+
+## Verification
+
+Useful commands:
+
+```bash
+./venv/bin/python manage.py check
+./venv/bin/python manage.py test
+./venv/bin/python manage.py collectstatic --noinput
+```

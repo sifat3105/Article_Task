@@ -1,4 +1,5 @@
 from django.utils.html import strip_tags
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.reverse import reverse
 
@@ -6,7 +7,7 @@ from .models import Article, ArticleAction, ArticleMedia
 
 
 class AbsoluteFileUrlMixin:
-    def build_url(self, file_field):
+    def build_url(self, file_field) -> str:
         if not file_field:
             return ""
 
@@ -34,10 +35,10 @@ class ArticleMediaSerializer(AbsoluteFileUrlMixin, serializers.ModelSerializer):
             "sort_order",
         )
 
-    def get_file_url(self, obj):
+    def get_file_url(self, obj) -> str:
         return self.build_url(obj.file)
 
-    def get_source_url(self, obj):
+    def get_source_url(self, obj) -> str:
         if obj.file:
             return self.build_url(obj.file)
         return obj.external_url or obj.embed_url
@@ -63,7 +64,7 @@ class ArticleActionSerializer(serializers.ModelSerializer):
             "rendered_html",
         )
 
-    def get_rendered_html(self, obj):
+    def get_rendered_html(self, obj) -> str:
         return obj.render_inline_html()
 
 
@@ -86,13 +87,13 @@ class ArticleListSerializer(AbsoluteFileUrlMixin, serializers.ModelSerializer):
             "api_url",
         )
 
-    def get_cover_image_url(self, obj):
+    def get_cover_image_url(self, obj) -> str:
         return self.build_url(obj.cover_image)
 
-    def get_description_preview(self, obj):
+    def get_description_preview(self, obj) -> str:
         return strip_tags(obj.description or "")[:220]
 
-    def get_api_url(self, obj):
+    def get_api_url(self, obj) -> str:
         request = self.context.get("request")
         return reverse("content:article-detail", kwargs={"slug": obj.slug}, request=request)
 
@@ -146,17 +147,18 @@ class ArticleDetailSerializer(AbsoluteFileUrlMixin, serializers.ModelSerializer)
             "actions",
         )
 
-    def get_cover_image_url(self, obj):
+    def get_cover_image_url(self, obj) -> str:
         return self.build_url(obj.cover_image)
 
-    def get_featured_audio_url(self, obj):
+    def get_featured_audio_url(self, obj) -> str:
         return self.build_url(obj.featured_audio)
 
-    def get_featured_video_url(self, obj):
+    def get_featured_video_url(self, obj) -> str:
         return self.build_url(obj.featured_video)
 
-    def get_content_sections(self, obj):
+    @extend_schema_field(serializers.JSONField)
+    def get_content_sections(self, obj) -> list[dict]:
         return [section for section in obj.content_sections if section["content"]]
 
-    def get_action_placeholder_format(self, obj):
+    def get_action_placeholder_format(self, obj) -> str:
         return "[[action:your-action-key]]"
