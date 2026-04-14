@@ -1,0 +1,22 @@
+.ck-editor__editable_inline {
+    min-height: 320px;
+}
+
+.ck-content a.button-link,
+.button-link {
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
+    border-radius: 999px;
+    color: #ffffff;
+    display: inline-flex;
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+    text-decoration: none;
+}
+
+.ck-content audio,
+.ck-content video,
+.ck-content iframe {
+    border-radius: 16px;
+    margin: 1rem 0;
+    max-width: 100%;
+}

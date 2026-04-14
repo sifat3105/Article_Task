@@ -1,0 +1,8 @@
+Django==6.0.4
+djangorestframework==3.17.1
+django-cors-headers==4.9.0
+django-ckeditor-5==0.2.20
+django-unfold==0.89.0
+gunicorn==25.3.0
+Pillow==12.2.0
+whitenoise==6.12.0
